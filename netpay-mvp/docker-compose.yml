@@ -1,0 +1,36 @@
+services:
+  backend:
+    build: ./backend
+    container_name: netpay-backend
+    ports:
+      - "3001:3001"
+    environment:
+      - NETPAY_ENV=sandbox
+      - NETPAY_PUBLIC_KEY=${NETPAY_PUBLIC_KEY:-pk_netpay_SANDBOX_PUBLIC_PLACEHOLDER}
+      - NETPAY_SECRET_KEY=${NETPAY_SECRET_KEY:-sk_netpay_SANDBOX_SECRET_PLACEHOLDER}
+      - NETPAY_API_URL=https://suite-sandbox.netpay.com.mx/gateway/v2
+      - NETPAY_WEBHOOK_SECRET=${NETPAY_WEBHOOK_SECRET:-whsec_local_testing_only}
+      - APP_URL=http://localhost:3001
+      - FRONTEND_URL=http://localhost:5173
+      - PORT=3001
+    restart: unless-stopped
+    networks:
+      - netpay-net
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: http://localhost:3001
+    container_name: netpay-frontend
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+    restart: unless-stopped
+    networks:
+      - netpay-net
+
+networks:
+  netpay-net:
+    driver: bridge
